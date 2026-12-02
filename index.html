@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Client Communications · Follow-up prototype</title>
+<style>
+:root{color-scheme:light;--ink:#232333;--muted:#605e72;--line:#e4e0ed;--surface:#fff;--page:#f8f7fb;--purple:#6336ba;--purple-dark:#50289e;--lavender:#f0e9fb;--nav:#1c1b2b;--warn:#903f1b;--warm:#fdf0e6;--green:#25644d;--mint:#eaf6ef;--grey:#efedf4;--radius:11px;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink)}button,input,textarea,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #a685e4;outline-offset:2px}button:disabled{opacity:.55;cursor:default}h1,h2,h3,p{margin:0}[hidden]{display:none!important}
+.topbar{height:54px;background:var(--nav);color:white}.top-content{height:100%;max-width:1450px;margin:auto;padding:0 36px;display:flex;align-items:center;justify-content:space-between}.brand,.profile{display:flex;align-items:center;gap:10px}.wordmark{font-size:23px;font-weight:760;letter-spacing:-.065em}.practice{color:#dfd9eb;font-size:13px;border-left:1px solid #514b60;padding-left:12px;margin-left:4px}.profile{font-size:13px;color:#ede9f5}.avatar{width:29px;height:29px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:720;background:#3b2e54;color:#e7d7ff}
+.workspace{max-width:1450px;margin:auto;padding:26px 36px 28px}.heading{margin-bottom:13px}.heading h1{font-size:31px;font-weight:730;letter-spacing:-.045em;line-height:1.13}.tabs{display:flex;gap:22px;border-bottom:1px solid var(--line)}.tabs button{background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;padding:9px 2px 8px;color:var(--muted);font-weight:650}.tabs button[aria-selected=true]{color:var(--purple-dark);border-bottom-color:var(--purple)}
+.screen-area{margin-top:17px}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}.view-switch{display:inline-flex;padding:3px;border-radius:8px;background:#eeebf3;gap:2px}.view-switch button{border:1px solid transparent;background:transparent;color:var(--muted);border-radius:6px;padding:6px 11px;font-size:13px;font-weight:680}.view-switch button[aria-pressed=true]{background:white;border-color:#ded8e9;color:var(--purple-dark)}.controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.field,.select{background:#fff;border:1px solid #dcd5e7;color:var(--ink);min-height:35px;border-radius:7px;padding:6px 10px;font-size:13px}.field{width:191px}.field::placeholder{color:#6e687f}.select{max-width:100%}
+.workgrid{display:grid;grid-template-columns:minmax(0,1.64fr) minmax(330px,1fr);gap:16px;align-items:start}.queue,.detail,.flat{border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);min-width:0;overflow:hidden}.queue-head{padding:13px 15px 10px}.queue-head h2{font-size:17px;letter-spacing:-.018em}.queue-head p{font-size:13px;color:var(--muted);margin-top:2px}.filters{display:flex;flex-wrap:wrap;gap:6px;padding:0 15px 10px}.chip{font-size:12px;font-weight:670;color:var(--muted);background:#fff;border:1px solid var(--line);padding:5px 8px;border-radius:6px;white-space:nowrap}.chip[aria-pressed=true]{color:var(--purple-dark);background:var(--lavender);border-color:#d9c6f2}.chip:hover,.outline:hover{background:#f5f1fb}
+.table{width:100%;table-layout:fixed;border-collapse:collapse}.table thead{background:#faf8fc}.table th,.table td{text-align:left;vertical-align:middle;padding:8px 9px}.table th{font-size:12px;color:var(--muted);font-weight:680;border-block:1px solid var(--line)}.table th:first-child,.table td:first-child{padding-left:15px}.table td{border-bottom:1px solid #eeeaf3;font-size:13px}.table tr:last-child td{border-bottom:0}.queue .table th:nth-child(1){width:20%}.queue .table th:nth-child(2){width:31%}.queue .table th:nth-child(3){width:24%}.table tr.selected td{background:#f6f0fc}.table tr.selected td:first-child{box-shadow:inset 3px 0 var(--purple)}.record{background:none;border:0;padding:0;font-size:14px;font-weight:730;color:var(--ink);text-align:left}.record:hover{text-decoration:underline;color:var(--purple-dark)}.sub{display:block;color:var(--muted);font-size:12px;line-height:1.35;margin-top:1px}.tag{display:inline-block;padding:3px 7px;border-radius:5px;font-weight:670;font-size:12px;line-height:1.35;background:var(--grey);color:#575269;max-width:100%}.tag.warn{color:var(--warn);background:var(--warm)}.tag.sent{color:var(--purple-dark);background:var(--lavender)}.tag.good{color:var(--green);background:var(--mint)}.queue-foot{border-top:1px solid var(--line);padding:7px 15px;color:var(--muted);font-size:12px}.empty{padding:18px!important;color:var(--muted)}.empty-link{margin-left:5px}
+.detail{padding:15px}.detail-head{display:flex;justify-content:space-between;gap:7px;align-items:start}.detail-head h2{font-size:19px;line-height:1.22;letter-spacing:-.025em}.detail-head .tag{flex-shrink:0}.detail-head .sub{margin-top:4px}.recommendation{border-radius:7px;background:#f6f2fc;margin:13px 0 12px;padding:9px 11px;border-left:3px solid #b495df}.recommendation.warn{background:#fff4ec;border-color:#d18155}.recommendation.good{background:#edf7f1;border-color:#72a990}.recommendation strong{font-size:13px}.recommendation p{color:#4e465d;font-size:13px;margin-top:2px}
+.attempt-title{font-size:13px;font-weight:720;margin-bottom:3px}.attempt{display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid #eeeaf3;padding:6px 0;font-size:13px}.attempts{margin-bottom:13px}.actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.primary,.outline{font-size:13px;font-weight:700;padding:7px 11px;border-radius:7px;color:white;background:var(--purple);border:1px solid var(--purple);white-space:nowrap}.primary:hover{background:var(--purple-dark)}.outline{color:var(--purple-dark);background:#fff;border-color:#d5c6e8}.message-actions .outline{margin-left:auto}
+.flat h2{font-size:17px;padding:13px 15px 1px}.flat .description{color:var(--muted);font-size:13px;padding:0 15px 10px}.flat .table th:first-child{width:25%}.flat .table th:nth-child(2){width:24%}.flat .table th:nth-child(3){width:20%}.scope-footer{color:var(--muted);font-size:12px;margin-top:14px}
+dialog{padding:20px;border:1px solid #d6cbe4;border-radius:12px;width:min(430px,calc(100% - 25px));color:var(--ink);background:white}dialog::backdrop{background:#21163378}dialog h2{font-size:22px;letter-spacing:-.02em}dialog p{color:var(--muted);margin:5px 0 12px;font-size:14px}dialog label{font-size:13px;font-weight:680;display:block;margin-top:9px}dialog select,dialog textarea{margin:3px 0 10px;display:block;width:100%;padding:7px;border:1px solid #dcd5e7;border-radius:6px;background:white;color:var(--ink)}dialog textarea{resize:vertical;min-height:65px}.message-preview{background:#f6f2fc;border:1px solid var(--line);padding:8px;border-radius:7px}.toast{position:fixed;bottom:16px;right:16px;z-index:2;padding:9px 13px;background:var(--nav);color:#fff;border-radius:7px;font-size:13px}.print-caption{display:none}
+@media(max-width:1000px){.workspace,.top-content{padding-inline:20px}.workgrid{gap:11px;grid-template-columns:minmax(0,1.36fr) minmax(305px,1fr)}}@media(max-width:790px){.workgrid{grid-template-columns:1fr}.workspace,.top-content{padding-inline:14px}.topbar{height:49px}}@media(max-width:450px){.workspace{padding-top:18px}.practice{font-size:11px}.heading h1{font-size:27px}.table td,.table th{padding-inline:5px}.table th:first-child,.table td:first-child{padding-left:8px}.queue .table td{font-size:12px}.queue .table .tag{font-size:11px}.queue .table th:nth-child(1){width:25%}.queue .table th:nth-child(2){width:30%}.queue .table th:nth-child(3){width:22%}.field{width:167px}.view-switch button{padding:6px 8px}}
+@page{size:A4 landscape;margin:0}
+@media print{*{print-color-adjust:exact;-webkit-print-color-adjust:exact}.workspace{width:297mm;padding:15px 30px 0;max-width:none}.top-content{padding-inline:30px}.topbar{height:44px}.heading h1{font-size:28px}.heading{margin-bottom:6px}.screen-area{margin-top:12px}.toolbar{margin-bottom:11px}.workgrid{grid-template-columns:minmax(0,1.64fr) minmax(330px,1fr);gap:13px}.queue .table th,.queue .table td{padding-block:6px}.scope-footer{display:none}.print-caption{display:grid;grid-template-columns:1fr 1fr;gap:17px;margin:15px 0 0;border-top:1px solid #dcd5e7;padding-top:10px}.print-caption h3{font-size:13px}.print-caption p{font-size:12px;color:var(--muted);margin-top:2px}dialog,.toast{display:none!important}}
+
+:root{--page:#fbfafc;--nav:#161522;--line:#e5e1eb;--purple:#6937c4;--purple-dark:#54259e;--radius:8px}
+.topbar{height:45px}.top-content,.workspace{max-width:1340px;padding-inline:30px}.store{line-height:1.18;font-size:13px;display:flex;flex-direction:column;gap:1px}.store span{font-size:11px;color:#cac5d6}.profile{color:#e4dfee}.workspace{padding-top:18px}.heading{margin-bottom:0}.heading h1{font-size:25px;letter-spacing:-.035em}.tabs{gap:17px}.tabs button{font-size:14px;padding:9px 1px 7px}.screen-area{margin-top:12px}.toolbar{margin-bottom:10px}.view-switch{background:none;border:1px solid #e1dbe9;border-radius:7px;padding:2px}.view-switch button{padding:6px 10px;border-radius:5px}.view-switch button[aria-pressed=true]{background:#f1e9fb;border-color:#e2d3f4}.view-switch span{margin-left:5px;background:#e6d5f7;border-radius:9px;padding:0 5px;color:var(--purple-dark);font-variant-numeric:tabular-nums}.controls{gap:6px}.control .outline{font-weight:600}.date-control{position:relative}.date-panel{position:absolute;top:calc(100% + 4px);right:0;z-index:3;width:230px;background:#fff;border:1px solid #dfd5e9;padding:12px;border-radius:8px;box-shadow:0 8px 24px #25173a16}.date-panel label{display:block;font-size:13px;color:var(--muted);margin-bottom:3px}.date-panel input{display:block;width:100%;margin-bottom:8px}.workgrid{display:block}.workgrid.with-detail{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(310px,1fr);gap:12px}.table{font-variant-numeric:tabular-nums}.table thead{background:#f5f3f7}.table th{border-top:0}.table th,.table td{padding-block:9px}.queue .table th:nth-child(1){width:18%}.queue .table th:nth-child(2){width:25%}.queue .table th:nth-child(3){width:27%}.table tr:has([data-booking]):hover td{background:#faf6ff}.table tr.selected td{background:#f4edf9}.queue .record{color:var(--purple-dark);border:1px solid #e4d9f0;padding:4px 7px;background:#fff;font-size:12px}.queue .record:hover{background:#f3ecfa;text-decoration:none}.row-status{display:flex;align-items:center;justify-content:space-between;gap:5px}.row-status>div{min-width:0}.queue .sub{color:#655f73}.tag.warn{color:#883c18;background:#faebe1}.detail{padding:13px}.detail-head h2{font-size:17px}.close-detail{background:transparent;border:0;border-radius:5px;width:27px;height:27px;line-height:1;font-size:23px;color:var(--muted);padding:0}.close-detail:hover{background:#f3ecfa;color:var(--purple-dark)}.recommendation{margin-block:10px;padding:7px 9px}.scope-footer{margin-top:10px;font-size:11px}.flat .table th:first-child{width:13%}.flat .table th:nth-child(2){width:16%}.flat .table th:nth-child(3){width:11%}.flat .table th:last-child{width:25%}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+@media(max-width:790px){.top-content,.workspace{padding-inline:14px}.workgrid.with-detail{grid-template-columns:1fr}.flat{overflow-x:auto}.flat .table{min-width:680px}.view-switch{max-width:100%}}
+@media(max-width:430px){.workspace{padding-top:13px}.top-content,.workspace{padding-inline:10px}.table td,.table th{padding-inline:5px}.table th:first-child,.table td:first-child{padding-left:7px}.queue .table th:nth-child(1){width:19%}.queue .table th:nth-child(2){width:23%}.queue .table th:nth-child(3){width:24%}.queue .record{font-size:11px}.row-status{align-items:flex-start;flex-direction:column}.queue .sub,.queue .tag{font-size:11px}.date-panel{left:0;right:auto}}
+@media print{.workspace{padding:16px 31px 0}.top-content{padding-inline:31px}.workspace .heading h1{font-size:28px}.workspace .tabs button{padding-block:7px}.topbar{height:43px}.workgrid.with-detail{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(310px,1fr)}.workspace .table td{padding-block:10px}.print-caption{margin-top:18px}.print-caption p{max-width:52ch}.date-panel{display:none!important}}
+
+:root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}.top-content{display:grid;grid-template-columns:1fr auto 1fr;gap:14px}.store{flex-direction:row;align-items:center;gap:12px}.lupa-logo{width:61px;height:auto;filter:brightness(0) invert(1);display:block}.store .store-label{border-left:1px solid #4b4259;padding-left:11px;font-size:11px}.profile{justify-self:end}.main-nav{display:flex;align-items:center;gap:7px}.nav-icon{display:grid;place-items:center;color:#d8d1e3;width:31px;height:30px;border-radius:6px}.nav-icon svg{width:17px;height:17px}.nav-icon[aria-current]{background:#6735bd;color:#fff}.nav-icon:last-child{margin-left:3px}.view-switch button[data-view="action"]:not([aria-pressed="true"]){color:var(--purple-dark)}.view-switch button[data-view="action"]:not([aria-pressed="true"]) span{background:#e9dcf8}.jerry-button{position:fixed;bottom:16px;left:15px;padding:0;width:39px;height:39px;border:1px solid #dfcee9;border-radius:50%;overflow:hidden;background:white;z-index:2}.jerry-button img{display:block;width:100%;height:100%;object-fit:cover}.table-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line);min-height:37px}.table-footer .queue-foot{border:0}.page-controls{display:flex;align-items:center;gap:6px;margin-right:9px;color:var(--muted);font-size:12px}.page-controls select,.page-controls button{background:white;border:1px solid #e3dbea;border-radius:5px;color:var(--ink);padding:2px 5px}.page-controls button{font-size:16px;line-height:1.15;min-width:23px}.log-scroll{overflow:auto;max-height:max(330px,calc(100dvh - 264px))}.log-scroll .table th{position:sticky;top:0;z-index:1;background:#f5f3f7}.log-details{font-size:12px;color:var(--purple-dark);white-space:nowrap}.scope-footer{padding-left:38px}
+@media(max-width:655px){.top-content{grid-template-columns:auto 1fr;gap:8px}.main-nav{justify-self:end;gap:1px}.nav-icon{width:27px}.store-label,.profile,.jerry-button{display:none!important}.lupa-logo{width:53px}.scope-footer{padding-left:0}}
+@media print{.jerry-button{position:absolute;bottom:25px;left:31px}.page-controls{display:none}.print-caption{margin-bottom:0}.workspace .queue .table td{padding-block:6px}.workspace .print-caption{margin-top:13px}.jerry-button{bottom:18px}}
+.attempt-controls{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-shrink:0}.attempt-details{min-height:28px;padding:2px 4px;font-size:12px;font-weight:670;color:var(--purple-dark)}
+#message-detail{width:min(520px,calc(100% - 25px));max-height:calc(100% - 25px);overflow:auto}.message-fields{display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:baseline;gap:6px 16px;font-size:13px;margin:14px 0}.message-fields dt{color:var(--muted)}.message-fields dd{margin:0;overflow-wrap:anywhere}.message-section{margin:12px 0 16px}.message-section h3{font-size:13px}.message-section .message-preview{margin:5px 0 0;padding:10px 12px;background:#f8f7fb;color:var(--ink);font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}#message-detail form{display:flex;justify-content:flex-end}
+
+.view-description{margin:0 0 10px;color:var(--muted);font-size:13px}
+.queue .review-booking{border-radius:7px;min-height:32px;padding:4px 12px;white-space:nowrap;flex-shrink:0;text-align:center}
+.queue .review-booking:hover{background:#f5effb;text-decoration:none;border-color:#cbb5e6}
+.queue .review-booking[aria-pressed=true]{background:#f9f4ff;border-color:#c8b1e4}
+.log-link{background:none;border:0;padding:7px 6px;color:var(--purple-dark);font-weight:650;font-size:13px;white-space:nowrap}
+.log-link:hover{text-decoration:underline}.log-link span{margin-inline:3px}
+.reminders-scope{border:1px solid var(--line);border-radius:var(--radius);padding:17px 19px;background:var(--surface);max-width:610px}
+.reminders-scope h2{font-size:17px}.reminders-scope p{font-size:13px;color:var(--muted);margin-top:5px}
+
+#message-detail{width:min(565px,calc(100% - 25px))}
+.delivery-failure{display:flex;align-items:baseline;gap:9px 14px;flex-wrap:wrap;margin:13px 0;padding:10px 13px;border:1px solid #ebbbc0;border-left:4px solid #b83245;border-radius:7px;background:#fff0f1;color:#941f34;font-size:13px}
+.delivery-failure strong{font-weight:740}.delivery-failure span{color:#7f2131}
+.email-preview{overflow:hidden;border:1px solid var(--line);border-radius:9px;background:white}
+.email-preview header{padding:13px 16px;background:#f8f6fc;border-bottom:1px solid var(--line)}
+.email-preview header h3{font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+.email-preview .email-addresses{display:grid;grid-template-columns:max-content 1fr;gap:3px 12px;margin:9px 0 0;font-size:12px}
+.email-addresses dt{color:var(--muted)}.email-addresses dd{margin:0;overflow-wrap:anywhere}
+.message-section.email-preview .message-preview{margin:0;padding:15px 16px;border:0;background:white;line-height:1.6}
+@media screen and (min-width:791px) and (max-width:1040px){.workgrid.with-detail .queue .row-status{flex-direction:column;align-items:flex-start}}
+@media(max-width:500px){.queue .review-booking{padding-inline:8px}.log-link{padding-inline:4px}}
+@media print{.view-description{margin-bottom:8px}.queue .review-booking{min-height:28px;padding-block:3px}}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="top-content"><div class="store"><img class="lupa-logo" src="data:image/webp;base64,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" alt="Lupa"><span class="store-label">Example Veterinary Practice</span></div><nav class="main-nav" aria-label="Lupa workspace navigation"><span class="nav-icon" aria-label="Calendar" title="Calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></span><span class="nav-icon" aria-label="Appointments" title="Appointments"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2m-11 3h4m-4 4h3m4 4 5-5 2 2-5 5-3 1z"/></svg></span><span class="nav-icon" aria-label="Animals" title="Animals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="6" cy="9" rx="2" ry="2.5"/><ellipse cx="10" cy="5" rx="2" ry="2.5"/><ellipse cx="15" cy="5" rx="2" ry="2.5"/><ellipse cx="19" cy="9" rx="2" ry="2.5"/><path d="M18 17c0 3-2 4-5 2-3 2-6 1-6-2 0-2 3-6 5.5-6 2.5 0 5.5 4 5.5 6z"/></svg></span><span class="nav-icon" aria-label="Chat" title="Chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17V7a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H9l-5 4z"/></svg></span><span class="nav-icon" aria-label="Apps" title="Apps" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 18h7m-3.5-3.5v7"/></svg></span><span class="nav-icon" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m10 3-1 3-3 1-2-1-2 4 2 2v3l-1 2 3 3 3-1 2 2h4l1-3 3-1 2-3-2-2V9l1-2-3-3-3 1-2-2z"/></svg></span></nav><span class="profile">Reception</span></div></header>
+<main class="workspace">
+  <header class="heading"><h1>Client Communications</h1></header>
+  <div class="tabs" role="tablist" aria-label="Client Communications sections">
+    <button type="button" id="comms-tab" role="tab" aria-selected="true" aria-controls="comms">Communications</button>
+    <button type="button" id="reminders-tab" role="tab" aria-selected="false" aria-controls="reminders" tabindex="-1">Reminders</button>
+  </div>
+  <section id="comms" class="screen-area" role="tabpanel" aria-labelledby="comms-tab">
+    <p class="view-description" id="view-description">See which confirmed appointments still need owner contact.</p>
+    <div class="toolbar">
+      <div class="view-switch" id="views" role="group" aria-label="Communications view">
+        <button type="button" data-view="action" aria-pressed="true">Needs contact <span id="needs-count"></span></button>
+        <button type="button" data-view="all" aria-pressed="false">All bookings</button>
+      </div>
+      <div class="controls" id="booking-controls">
+        <div class="date-control"><button type="button" class="outline" id="date-button" aria-haspopup="dialog" aria-expanded="false" aria-controls="date-panel">Appointment date</button>
+          <div id="date-panel" class="date-panel" role="dialog" aria-label="Filter by appointment date" hidden>
+            <form id="date-form">
+              <label for="date-from">From</label><input id="date-from" class="select" type="date">
+              <label for="date-to">To</label><input id="date-to" class="select" type="date">
+              <div class="actions"><button class="primary" type="submit">Apply</button><button class="outline" type="button" id="date-clear">Clear</button></div>
+            </form>
+          </div>
+        </div>
+        <input id="search" class="field" type="search" placeholder="Search client or animal" aria-label="Search client or animal">
+        <button type="button" id="open-log" class="log-link" aria-controls="history" hidden>Open message log <span aria-hidden="true">→</span></button>
+      </div>
+      <div class="controls" id="log-controls" hidden>
+        <button type="button" id="close-log" class="log-link"><span aria-hidden="true">←</span> Back to bookings</button>
+        <select id="log-reason" class="select" aria-label="Filter by message reason"><option value="">All reasons</option><option>Booking Confirmation</option><option>Booking Reminder</option><option>Animal Schedule Reminder</option><option>Prescription Ready for Pickup</option><option>Call outcome</option></select>
+        <input id="log-search" class="field" type="search" placeholder="Search client or subject" aria-label="Search client or subject">
+      </div>
+    </div>
+    <div id="bookings" class="workgrid">
+      <section class="queue" aria-label="Upcoming confirmed appointments">
+        <table class="table"><thead><tr><th scope="col">Appointment</th><th scope="col">Client</th><th scope="col">Animal / visit</th><th scope="col">Confirmation</th></tr></thead><tbody id="booking-rows"></tbody></table>
+        <div class="table-footer"><p class="queue-foot" id="queue-summary" aria-live="polite"></p><div class="page-controls" id="booking-pager"></div></div>
+      </section>
+      <section class="detail" id="detail" aria-label="Selected appointment" hidden></section>
+    </div>
+    <section id="history" class="flat" aria-labelledby="history-title" hidden>
+      <h2 id="history-title" tabindex="-1">Message log</h2><p class="description">One row per communication across the practice, including messages unrelated to a booking.</p>
+      <div class="log-scroll"><table class="table"><thead><tr><th scope="col">Created at</th><th scope="col">Client</th><th scope="col">Method</th><th scope="col">Created by</th><th scope="col">Reason</th><th scope="col">Status</th><th scope="col">Subject</th></tr></thead><tbody id="history-rows"></tbody></table></div><div class="table-footer"><p class="queue-foot" id="log-summary" aria-live="polite"></p><div class="page-controls" id="log-pager"></div></div>
+    </section>
+  </section>
+  <section id="reminders" class="screen-area" role="tabpanel" aria-labelledby="reminders-tab" hidden>
+    <div class="reminders-scope"><h2>Reminders are outside this PRD’s scope</h2><p>This concept focuses on following up with owners about confirmed appointments. Find that workflow under Communications.</p></div>
+  </section>
+  <footer class="scope-footer">Prototype · Example data</footer>
+  <aside class="print-caption" aria-label="Concept scope">
+    <section><h3>Who still needs a call?</h3><p>One row per confirmed appointment with failed attempts or a missing expected confirmation, earliest first. All bookings shows attempts in context. Open message log there for the practice-wide record.</p></section>
+    <section><h3>Review the attempt and log the call</h3><p>Details opens the original message and highlights delivery failures. Log whether the owner was reached. Voicemail and no answer stay in the queue. Reminders are outside scope. Example data.</p></section>
+  </aside>
+</main>
+<dialog id="dialog" aria-labelledby="dialog-title"><form id="form">
+  <h2 id="dialog-title"></h2><p id="dialog-context"></p>
+  <div id="call-fields" hidden>
+    <label for="call-result">Outcome</label><select id="call-result" required><option value="" disabled selected>Select an outcome</option><option value="reached">Reached owner</option><option value="voicemail">Left voicemail</option><option value="no-answer">No answer</option></select>
+    <label for="note">Note (optional)</label><textarea id="note" maxlength="160" rows="2"></textarea>
+  </div>
+  <p id="resend-help" hidden>In Lupa, resend from the appointment. This prototype stops at that handoff.</p>
+  <div class="actions"><button type="submit" id="submit" class="primary"></button><button type="button" id="cancel" class="outline">Cancel</button></div>
+</form></dialog>
+<dialog id="jerry-panel" aria-labelledby="jerry-title"><h2 id="jerry-title">Jerry</h2><p>Assistant preview</p><form method="dialog"><button class="outline">Close</button></form></dialog>
+<dialog id="message-detail" aria-labelledby="message-title">
+  <h2 id="message-title">Communication details</h2>
+  <div class="delivery-failure" id="delivery-failure" hidden><strong>Delivery failed</strong><span id="delivery-reason"></span></div>
+  <dl class="message-fields" id="message-fields"></dl>
+  <section class="message-section" id="message-section" aria-labelledby="message-body-title">
+    <header id="message-header"><h3 id="message-body-title">Message</h3>
+      <dl class="email-addresses" id="email-addresses" hidden><dt>From</dt><dd>Example Veterinary Practice</dd><dt>To</dt><dd id="email-recipient"></dd></dl>
+    </header>
+    <p class="message-preview" id="message-content"></p>
+  </section>
+  <form method="dialog"><button class="outline">Close</button></form>
+</dialog>
+<button type="button" class="jerry-button" id="jerry" aria-label="Ask anything" title="Ask anything"><img src="data:image/webp;base64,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" alt=""></button>
+<div id="toast" class="toast" role="status" hidden></div>
+<script>
+const bookings = [
+  {id:'juniper',animal:'Juniper',owner:'Maya Ellis',visit:'Vaccination',date:'2026-12-02',time:'10:20',phone:'07700 900014',channels:['SMS'],attempts:[['WhatsApp','failed','08:42','Number unavailable'],['Email','failed','08:43','Address bounced']]},
+  {id:'olive',sendWindowElapsed:true,animal:'Olive',owner:'Nina Shaw',visit:'Dental check',date:'2026-12-02',time:'11:05',phone:'07700 900028',channels:[],attempts:[]},
+  {id:'fern',animal:'Fern',owner:'Sam Palmer',visit:'Nurse check',date:'2026-12-03',time:'09:15',phone:'07700 900035',channels:['Email'],attempts:[['SMS','failed','08:19','Delivery failed']]},
+  {id:'milo',animal:'Milo',owner:'Alex Carter',visit:'Consultation',date:'2026-12-02',time:'11:40',phone:'07700 900043',channels:['Email','SMS'],attempts:[['WhatsApp','failed','09:10','Unable to deliver'],['Email','sent','09:11','Delivery unverified']]},
+  {id:'cleo',animal:'Cleo',owner:'Jamie Torres',visit:'Post-op check',date:'2026-12-03',time:'14:30',phone:'07700 900052',channels:['SMS'],attempts:[['SMS','pending','09:14','Awaiting channel update']]},
+  {id:'bertie',animal:'Bertie',owner:'Robin Reed',visit:'Annual check',date:'2026-12-04',time:'09:00',phone:'07700 900061',channels:['WhatsApp'],attempts:[['WhatsApp','delivered','09:02','Delivery reported by channel']]}
+];
+const sampleNames=[
+  ['Luna','Morgan Wells'],['Otis','Drew Gray'],['Pip','Dani Walker'],['Pepper','Eden Brooks'],
+  ['Poppy','Lee Bennett'],['Nell','Casey Miles'],['Ralph','Jo Parker'],['Mabel','Ari James'],
+  ['Scout','Kim Reed'],['Bonnie','Demi Knight'],['Ivy','Noah Lane'],['Rufus','Jules Moss'],
+  ['Teddy','Andy Blake'],['Twig','Ash Woods'],['Minnie','Chris Allen'],['Louie','Jody Clarke'],
+  ['Bramble','Shay Ford'],['Nancy','Jess Cole'],['Hazel','Frank Rose'],['Alfie','Jude Hall'],
+  ['Maple','Frankie Dunn'],['Archie','Sasha Bell'],['Rex','Jackie Wells'],['Winnie','Cameron King'],
+  ['Ziggy','Avery West'],['Sooty','Terry Frost'],['Penny','Shannon Hunt'],['Hugo','Logan Hill'],
+  ['Ruby','Pat Lowe'],['Lola','Dylan Cook'],['Toby','Robin Page'],['Tilly','Charlie Smith']
+];
+const sampleVisits=['Consultation','Vaccination','Nurse check','Follow-up'];
+sampleNames.forEach(([animal,owner],i)=>{
+  const day=2+Math.floor(i/5);
+  const status=i%11===2?'failed':i%7===1?'pending':i%3===0?'sent':'delivered';
+  const channel=i%3===0?'Email':i%2===0?'SMS':'WhatsApp';
+  bookings.push({id:'sample-'+i,animal,owner,visit:sampleVisits[i%4],date:'2026-12-'+String(day).padStart(2,'0'),time:String(9+i%5).padStart(2,'0')+':'+(i%2===0?'15':'45'),phone:'07700 900'+String(100+i),channels:['Email'],attempts:[[channel,status,'08:'+String(45+i%13),status==='failed'?'Delivery failed':'']]});
+});
+const otherReasons=['Booking Reminder','Animal Schedule Reminder','Prescription Ready for Pickup'];
+const otherSubjects=['Upcoming appointment','Annual booster reminder','Prescription ready for pickup'];
+const otherBodies=[
+  animal=>'This is a reminder about '+animal+'’s upcoming appointment. Please call the practice if you need to change your booking.',
+  animal=>animal+' is due for an annual booster. Please contact the practice to book a visit.',
+  animal=>animal+'’s prescription is ready to collect from the practice.'
+];
+const otherMessages=sampleNames.flatMap(([animal,owner],i)=>[0,1].map(offset=>({
+  animal,owner,channel:i%9===0?'SMS':'Email',result:'sent',date:'2026-12-0'+(offset+1),
+  time:String(7+i%10).padStart(2,'0')+':'+(offset===0?'15':'45'),reason:otherReasons[(i+offset)%3],
+  subject:i%9===0?'':otherSubjects[(i+offset)%3]+' · '+animal,by:'Lupa',note:'',
+  body:'Hi '+owner.split(' ')[0]+',\n\n'+otherBodies[(i+offset)%3](animal)
+})));
+const labels = {
+  action:['Needs contact','warn'], missing:['Needs contact','warn'], failed:['Failed','warn'],
+  sent:['Sent · unverified','sent'], pending:['Pending',''], delivered:['Delivered','good'],
+  reached:['Owner reached','good'], voicemail:['Left voicemail',''], 'no-answer':['No answer','']
+};
+const byId = id => document.getElementById(id);
+const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dateFormat = new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+const formatDate = date => dateFormat.format(new Date(date+'T00:00:00Z'));
+let selected;
+let filter = 'action';
+let bookingPage=0, logPage=0, bookingSize=25, logSize=50;
+let visibleMessages=[];
+let dates = {from:'',to:''};
+let dialogMode;
+let returnFocus;
+let toastTimeout;
+
+function confirmation(booking) {
+  const states = booking.attempts.map(attempt => attempt[1]);
+  if (states.includes('reached')) return 'reached';
+  if (states.includes('delivered')) return 'delivered';
+  if (states.includes('sent')) return 'sent';
+  if (states.includes('pending')) return 'pending';
+  if(states.includes('failed')) return 'action';
+  return booking.sendWindowElapsed ? 'missing' : 'pending';
+}
+
+function category(state) {
+  if (['action','missing'].includes(state)) return 'action';
+  if (['sent','pending'].includes(state)) return 'monitor';
+  return 'resolved';
+}
+
+function badge(state, rawStatus=false) {
+  const [label,tone] = labels[state];
+  return '<span class="tag '+tone+'">'+(rawStatus&&state==='sent'?'Sent':label)+'</span>';
+}
+
+function dayTime(booking) {
+  return formatDate(booking.date)+', '+booking.time;
+}
+
+for (const booking of bookings) {
+  for (const attempt of booking.attempts) {
+    const [channel,result] = attempt;
+    const greeting = 'Hi '+booking.owner.split(' ')[0]+',';
+    const confirmationText = booking.animal+'’s appointment is confirmed for '+dayTime(booking)+'.';
+    const body = channel==='Email'
+      ? greeting+'\n\n'+confirmationText+'\n\nIf you need to change your booking, please call the practice.\n\nExample Veterinary Practice'
+      : greeting+' '+confirmationText+' Please call the practice if you need to change your booking.';
+    attempt[4] = {subject:channel==='Email'?'Booking confirmation for '+booking.animal:'',body:result==='pending'?'':body};
+  }
+}
+
+function communication(booking,[channel,result,time,note,original]) {
+  const isCall = channel==='Phone';
+  return {
+    animal:booking.animal,owner:booking.owner,channel,result,time,note,date:'2026-12-02',
+    reason:isCall?'Call outcome':'Booking Confirmation',by:isCall?'Reception':'Lupa',
+    subject:isCall?'Booking follow-up · '+booking.animal:original?.subject,
+    body:original?.body
+  };
+}
+
+function openCommunication(entry,trigger) {
+  const isCall = entry.channel==='Phone';
+  const isEmail = entry.channel==='Email';
+  const failed = entry.result==='failed';
+  const created = entry.time==='Just now'?entry.time:formatDate(entry.date)+', '+entry.time;
+  const fields = [['Method',entry.channel],['Status',failed?'':labels[entry.result][0]],['Created',created],['Reason',entry.reason],['Recipient',isEmail?'':entry.owner],['Subject',isEmail?'':entry.subject]];
+  byId('delivery-failure').hidden = !failed;
+  byId('delivery-reason').textContent = failed?entry.note:'';
+  byId('message-fields').innerHTML = fields.filter(([,value])=>value).map(([label,value])=>'<dt>'+label+'</dt><dd>'+esc(value)+'</dd>').join('');
+  byId('message-section').classList.toggle('email-preview',isEmail);
+  byId('email-addresses').hidden = !isEmail;
+  byId('email-recipient').textContent = isEmail?entry.owner:'';
+  byId('message-body-title').textContent = isEmail?(entry.subject||'Email preview'):isCall?'Call note':'Message';
+  byId('message-content').textContent = isCall?entry.note:(entry.body||'No message content recorded for this attempt.');
+  trigger.focus();
+  byId('message-detail').showModal();
+}
+
+function guidance(booking,state) {
+  if (state==='action') {
+    const attempted = booking.attempts.filter(attempt=>attempt[0]!=='Phone');
+    return ['Contact the owner', attempted.length===1?attempted[0][0]+' confirmation failed.':'Every recorded confirmation attempt failed.'];
+  }
+  if (state==='missing') return ['Check contact details','No confirmation attempt is recorded. If the details are correct, call the owner.'];
+  if (state==='sent') return ['Delivery unverified','A channel marked the message Sent. Review the attempts if the owner says they haven’t received it.'];
+  if (state==='pending') return ['Awaiting a channel update','Recheck if the status is still pending near the appointment.'];
+  if (state==='reached') return ['Owner reached','Reception confirmed the appointment with the owner.'];
+  return ['Delivery reported','A channel confirmed delivery to the recipient.'];
+}
+
+function showNotice(message) {
+  const toast = byId('toast');
+  toast.textContent = message;
+  toast.hidden = false;
+  clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => { toast.hidden = true; }, 2800);
+}
+
+function attemptRow([channel,result,time,note],index) {
+  const details = channel==='Phone'?'':'<button type="button" class="record attempt-details" data-attempt="'+index+'" aria-label="Details for '+esc(channel)+' attempt at '+esc(time)+'">Details</button>';
+  return '<div class="attempt"><div><strong>'+esc(channel)+'</strong><span class="sub">'+esc(time)+(note?' · '+esc(note):'')+'</span></div><div class="attempt-controls">'+badge(result)+details+'</div></div>';
+}
+
+function renderDetail(booking) {
+  byId('detail').hidden=!booking;
+  byId('bookings').classList.toggle('with-detail',Boolean(booking));
+  if (!booking) return;
+  const state = confirmation(booking);
+  const kind = category(state);
+  const [title,description] = guidance(booking,state);
+  const tone = {action:'warn',monitor:'',resolved:'good'}[kind];
+  const details = '<div class="detail-head"><div><h2>'+booking.animal+' · '+booking.visit+'</h2><p class="sub">'+dayTime(booking)+' · '+booking.owner+'</p></div><button type="button" class="close-detail" data-action="close" aria-label="Close booking details">×</button></div>';
+  const recommendation = '<div class="recommendation '+tone+'"><strong>'+title+'</strong><p>'+description+'</p>'+(kind==='action'?'<p><b>'+booking.phone+'</b></p>':'')+'</div>';
+  const attempts = booking.attempts.length ? booking.attempts.map(attemptRow).reverse().join('') : '<p class="sub">No messages or calls logged.</p>';
+  const canAct = kind!=='resolved';
+  const resend = booking.channels.length ? '<button type="button" data-action="resend" class="outline">Review resend</button>' : '<span class="sub">No resend channel available</span>';
+  const buttons = canAct ? '<div class="actions"><button type="button" data-action="call" class="primary">Log call outcome</button>'+resend+'</div>' : '';
+  byId('detail').innerHTML=details+recommendation+'<h3 class="attempt-title">Attempts and outcomes</h3><div class="attempts">'+attempts+'</div>'+buttons;
+}
+
+function getVisible() {
+  const query = byId('search').value.trim().toLowerCase();
+  const matching = bookings.filter(booking =>
+    (!dates.from || booking.date>=dates.from) && (!dates.to || booking.date<=dates.to) && (booking.animal+' '+booking.owner).toLowerCase().includes(query));
+  const visible = matching.filter(booking => filter==='all' || category(confirmation(booking))===filter);
+  visible.sort((a,b)=>(a.date+' '+a.time).localeCompare(b.date+' '+b.time));
+  return [matching,visible];
+}
+
+function pager(id,total,page,size,onChange,onSize) {
+  const pageCount=Math.max(1,Math.ceil(total/size));
+  const host=byId(id);
+  host.innerHTML='<label>Rows per page <select aria-label="Rows per page"><option>25</option><option>50</option></select></label>'+
+    '<button type="button" aria-label="Previous page" '+(page===0?'disabled':'')+'>‹</button>'+
+    '<button type="button" aria-label="Next page" '+(page+1>=pageCount?'disabled':'')+'>›</button>';
+  const elements=host.querySelectorAll('select,button');
+  elements[0].value=String(size);
+  elements[0].addEventListener('change',event=>onSize(Number(event.target.value)));
+  elements[1].addEventListener('click',()=>onChange(page-1));
+  elements[2].addEventListener('click',()=>onChange(page+1));
+}
+function render() {
+  const [matching,visible] = getVisible();
+  const needs = bookings.filter(booking=>category(confirmation(booking))==='action').length;
+  byId('needs-count').textContent=needs;
+  bookingPage=Math.min(bookingPage,Math.max(0,Math.ceil(visible.length/bookingSize)-1));
+  const first=bookingPage*bookingSize;
+  const rows=visible.slice(first,first+bookingSize);
+  if (!rows.some(booking=>booking.id===selected)) selected=undefined;
+  byId('booking-rows').innerHTML = rows.length ? rows.map(booking => {
+    const state=confirmation(booking);
+    const counts=booking.attempts.filter(attempt=>attempt[1]==='failed').length;
+    let reason = state==='missing'?'No confirmation sent':state==='action'?(counts===1?'1 failed attempt':counts+' failed attempts'):'';
+    const lastCall = booking.attempts.findLast(attempt => attempt[0]==='Phone');
+    if (reason && lastCall) reason = labels[lastCall[1]][0];
+    return '<tr class="'+(booking.id===selected?'selected':'')+'"><td><strong>'+booking.time+'</strong><span class="sub">'+formatDate(booking.date)+'</span></td><td>'+booking.owner+'</td><td><strong>'+booking.animal+'</strong><span class="sub">'+booking.visit+'</span></td><td><div class="row-status"><div>'+badge(state)+(reason?'<span class="sub">'+reason+'</span>':'')+'</div><button type="button" class="record review-booking" aria-pressed="'+(booking.id===selected)+'" data-booking="'+booking.id+'" aria-label="Review '+booking.animal+' booking">Review</button></div></td></tr>';
+  }).join('') : '<tr><td class="empty" colspan="4">'+(filter==='action'&&matching.length?'No bookings need contact for this selection. <button type="button" class="outline empty-link" data-open-all>View all bookings</button>':'No appointments match these filters.')+'</td></tr>';
+  const range=rows.length?(first+1)+'–'+(first+rows.length)+' of '+visible.length:'0 bookings';
+  byId('queue-summary').textContent=range+(filter==='action'?' needing contact · '+matching.length+' confirmed bookings':' confirmed bookings');
+  pager('booking-pager',visible.length,bookingPage,bookingSize,p=>{bookingPage=p;render();},n=>{bookingSize=n;bookingPage=0;render();});
+  renderDetail(rows.find(booking=>booking.id===selected));
+}
+
+function renderHistory() {
+  const query=byId('log-search').value.trim().toLowerCase();
+  const reason=byId('log-reason').value;
+  const attempts=bookings.flatMap(booking=>booking.attempts.map(attempt=>communication(booking,attempt)));
+  const entries=attempts.concat(otherMessages).filter(entry=>
+    (!reason||entry.reason===reason) && [entry.owner,entry.animal,entry.subject].join(' ').toLowerCase().includes(query));
+  const sortKey=entry=>entry.time==='Just now'?'9999':entry.date+' '+entry.time;
+  entries.sort((a,b)=>sortKey(b).localeCompare(sortKey(a)));
+  logPage=Math.min(logPage,Math.max(0,Math.ceil(entries.length/logSize)-1));
+  const first=logPage*logSize;
+  visibleMessages=entries.slice(first,first+logSize);
+  byId('history-rows').innerHTML=visibleMessages.length?visibleMessages.map((entry,i)=>
+    '<tr><td><strong>'+formatDate(entry.date)+'</strong><span class="sub">'+esc(entry.time)+'</span></td><td>'+entry.owner+'</td><td>'+esc(entry.channel)+'</td><td>'+entry.by+'</td><td>'+entry.reason+'</td><td>'+badge(entry.result,true)+'</td><td><div class="row-status"><span>'+esc(entry.subject||'—')+'</span><button class="record log-details" type="button" aria-label="Review '+esc(entry.channel)+' communication for '+esc(entry.animal)+'" data-message="'+i+'">Details</button></div></td></tr>'
+  ).join(''):'<tr><td class="empty" colspan="7">No messages match these filters.</td></tr>';
+  byId('log-summary').textContent=visibleMessages.length?(first+1)+'–'+(first+visibleMessages.length)+' of '+entries.length+' communications':'0 communications';
+  pager('log-pager',entries.length,logPage,logSize,p=>{logPage=p;renderHistory();},n=>{logSize=n;logPage=0;renderHistory();});
+}
+
+function showView(name) {
+  const history=name==='history';
+  byId('bookings').hidden=history;
+  byId('booking-controls').hidden=history;
+  byId('log-controls').hidden=!history;
+  byId('history').hidden=!history;
+  byId('open-log').hidden=name!=='all';
+  byId('view-description').hidden=history;
+  byId('view-description').textContent=name==='action'?'See which confirmed appointments still need owner contact.':'Review upcoming confirmed appointments and their confirmation attempts.';
+  const activeBookingView = history?'all':name;
+  byId('views').querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed',String(activeBookingView===button.dataset.view)));
+  if (history) {
+    renderHistory();
+  } else {
+    if(filter!==name){bookingPage=0;selected=undefined;}
+    filter=name;
+    render();
+  }
+}
+
+function showTab(name) {
+  ['comms','reminders'].forEach(id=>{
+    const active=id===name;
+    byId(id).hidden=!active;
+    byId(id+'-tab').setAttribute('aria-selected',String(active));
+    byId(id+'-tab').tabIndex=active?0:-1;
+  });
+}
+function openDialog(mode,button) {
+  const booking=bookings.find(item=>item.id===selected);
+  dialogMode=mode;
+  returnFocus=button;
+  const isCall=mode==='call';
+  byId('dialog-title').textContent=isCall?'Log call outcome':'Resend booking confirmation';
+  byId('dialog-context').textContent=booking.animal+' · '+dayTime(booking)+' · '+booking.owner;
+  byId('call-fields').hidden=!isCall;
+  byId('call-result').required=isCall;
+  byId('resend-help').hidden=isCall;
+  byId('note').value='';
+  byId('call-result').value='';
+  byId('submit').textContent=isCall?'Save outcome':'Done';
+  byId('dialog').showModal();
+  byId(isCall?'call-result':'submit').focus();
+}
+
+byId('search').addEventListener('input',()=>{bookingPage=0;render();});
+byId('open-log').addEventListener('click',()=>{showView('history');byId('history-title').focus();});
+byId('close-log').addEventListener('click',()=>{showView('all');byId('open-log').focus();});
+['log-search','log-reason'].forEach(id=>byId(id).addEventListener('input',()=>{logPage=0;renderHistory();}));
+byId('history-rows').addEventListener('click',event=>{
+  const button=event.target.closest('[data-message]');
+  if(button) openCommunication(visibleMessages[Number(button.dataset.message)],button);
+});
+byId('jerry').addEventListener('click',()=>byId('jerry-panel').showModal());
+function showDatePanel(open) {
+  byId('date-panel').hidden=!open;
+  byId('date-button').setAttribute('aria-expanded',String(open));
+  if(open){
+    byId('date-from').value=dates.from;
+    byId('date-to').value=dates.to;
+    byId('date-from').focus();
+  } else byId('date-button').focus();
+}
+function applyDates(from,to){
+  dates={from,to};bookingPage=0;
+  const label=from&&to?formatDate(from)+' – '+formatDate(to):from?'From '+formatDate(from):to?'Until '+formatDate(to):'Appointment date';
+  byId('date-button').textContent=label;
+  showDatePanel(false);
+  render();
+}
+byId('date-button').addEventListener('click',()=>showDatePanel(byId('date-panel').hidden));
+byId('date-form').addEventListener('submit',event=>{
+  event.preventDefault();
+  const from=byId('date-from').value,to=byId('date-to').value;
+  if(from&&to&&to<from){
+    byId('date-to').setCustomValidity('Choose an end date on or after the start date.');
+    byId('date-to').reportValidity();
+    return;
+  }
+  applyDates(from,to);
+});
+['date-from','date-to'].forEach(id=>byId(id).addEventListener('input',()=>byId('date-to').setCustomValidity('')));
+byId('date-clear').addEventListener('click',()=>{byId('date-to').setCustomValidity('');applyDates('','');});
+byId('date-panel').addEventListener('keydown',event=>{if(event.key==='Escape')showDatePanel(false);});
+
+byId('booking-rows').addEventListener('click',event=>{
+  if(event.target.closest('[data-open-all]')){
+    showView('all');
+    byId('views').querySelector('[data-view="all"]').focus();
+    return;
+  }
+  const row=event.target.closest('tr');
+  const button=row?.querySelector('[data-booking]');
+  if(button){selected=button.dataset.booking;render();byId('booking-rows').querySelector('[data-booking="'+selected+'"]')?.focus();}
+});
+byId('detail').addEventListener('click',event=>{
+  const attempt=event.target.closest('[data-attempt]');
+  if(attempt){
+    const booking=bookings.find(item=>item.id===selected);
+    openCommunication(communication(booking,booking.attempts[Number(attempt.dataset.attempt)]),attempt);
+    return;
+  }
+  const button=event.target.closest('[data-action]');
+  if(!button)return;
+  if(button.dataset.action==='close'){const id=selected;selected=undefined;render();byId('booking-rows').querySelector('[data-booking="'+id+'"]')?.focus();return;}
+  openDialog(button.dataset.action,button);
+});
+byId('views').addEventListener('click',event=>{if(event.target.dataset.view)showView(event.target.dataset.view);});
+['comms','reminders'].forEach(name=>byId(name+'-tab').addEventListener('click',()=>showTab(name)));
+document.querySelector('.tabs').addEventListener('keydown',event=>{
+  if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
+  event.preventDefault();
+  const name=event.key==='Home'?'comms':event.key==='End'?'reminders':byId('comms').hidden?'comms':'reminders';
+  showTab(name);byId(name+'-tab').focus();
+});
+byId('cancel').addEventListener('click',()=>byId('dialog').close());
+byId('dialog').addEventListener('close',()=>{if(returnFocus?.isConnected)returnFocus.focus();});
+byId('form').addEventListener('submit',event=>{
+  event.preventDefault();
+  const booking=bookings.find(item=>item.id===selected);
+  if(dialogMode==='call'){
+    booking.attempts.push(['Phone',byId('call-result').value,'Just now',byId('note').value.trim()||'Logged by reception']);
+    showNotice('Call outcome saved in the prototype');
+  }
+  byId('dialog').close();
+  render();
+  const next=byId('booking-rows').querySelector('[data-booking="'+selected+'"]');
+  (next??byId('views').querySelector('[aria-pressed="true"]'))?.focus();
+});
+showView('action');
+</script>
+</body>
+</html>
