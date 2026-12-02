@@ -1,7 +1,9 @@
 # Lupa reception prototype
 
-An interactive product concept for veterinary reception. The starting view shows which confirmed appointments still need owner contact. Open a booking to review confirmation attempts and log a call outcome.
+An interactive concept for booking-confirmation follow-up in Client Communications.
 
-[Open the live prototype](https://arnav0401.github.io/prototype-dev/) or [view the one-page concept PDF](lupa-confirmation-concept.pdf).
+- [Phase 1 pilot](https://arnav0401.github.io/prototype-dev/?phase=1) shows confirmed appointments whose confirmation sends all failed. Open a booking to review the evidence and log a call outcome.
+- [Full concept](https://arnav0401.github.io/prototype-dev/) also shows missing expected confirmations and previews the existing resend handoff.
+- [One-page overview](lupa-confirmation-concept.pdf)
 
-The prototype uses fictional bookings and messages. Call outcomes and the resend handoff are simulated.
+The prototype uses fictional bookings and messages. Call outcomes are simulated in the browser.

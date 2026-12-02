@@ -33,6 +33,7 @@ dialog{padding:20px;border:1px solid #d6cbe4;border-radius:12px;width:min(430px,
 #message-detail{width:min(520px,calc(100% - 25px));max-height:calc(100% - 25px);overflow:auto}.message-fields{display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:baseline;gap:6px 16px;font-size:13px;margin:14px 0}.message-fields dt{color:var(--muted)}.message-fields dd{margin:0;overflow-wrap:anywhere}.message-section{margin:12px 0 16px}.message-section h3{font-size:13px}.message-section .message-preview{margin:5px 0 0;padding:10px 12px;background:#f8f7fb;color:var(--ink);font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}#message-detail form{display:flex;justify-content:flex-end}
 
 .view-description{margin:0 0 10px;color:var(--muted);font-size:13px}
+.scope-footer a{color:var(--purple-dark);font-weight:650;text-underline-offset:2px}
 .queue .review-booking{border-radius:7px;min-height:32px;padding:4px 12px;white-space:nowrap;flex-shrink:0;text-align:center}
 .queue .review-booking:hover{background:#f5effb;text-decoration:none;border-color:#cbb5e6}
 .queue .review-booking[aria-pressed=true]{background:#f9f4ff;border-color:#c8b1e4}
@@ -104,9 +105,9 @@ dialog{padding:20px;border:1px solid #d6cbe4;border-radius:12px;width:min(430px,
   <section id="reminders" class="screen-area" role="tabpanel" aria-labelledby="reminders-tab" hidden>
     <div class="reminders-scope"><h2>Reminders are outside this PRD’s scope</h2><p>This concept focuses on following up with owners about confirmed appointments. Find that workflow under Communications.</p></div>
   </section>
-  <footer class="scope-footer">Prototype · Example data</footer>
+  <footer class="scope-footer">Prototype · Example data · <span id="demo-phase">Full concept</span> · <a href="?phase=1" id="demo-phase-link">View Phase 1 pilot</a></footer>
   <aside class="print-caption" aria-label="Concept scope">
-    <section><h3>Who still needs a call?</h3><p>One row per confirmed appointment with failed attempts or a missing expected confirmation, earliest first. All bookings shows attempts in context. Open message log there for the practice-wide record.</p></section>
+    <section><h3>Who still needs a call?</h3><p>Phase 1 shows confirmed visits whose sends all failed, earliest first. Phase 2 adds missing expected sends and a resend shortcut. All bookings links to the practice-wide message log.</p></section>
     <section><h3>Review the attempt and log the call</h3><p>Details opens the original message and highlights delivery failures. Log whether the owner was reached. Voicemail and no answer stay in the queue. Reminders are outside scope. Example data.</p></section>
   </aside>
 </main>
@@ -174,11 +175,12 @@ const otherMessages=sampleNames.flatMap(([animal,owner],i)=>[0,1].map(offset=>({
   body:'Hi '+owner.split(' ')[0]+',\n\n'+otherBodies[(i+offset)%3](animal)
 })));
 const labels = {
-  action:['Needs contact','warn'], missing:['Needs contact','warn'], failed:['Failed','warn'],
+  action:['Needs contact','warn'], missing:['Needs contact','warn'], unsent:['No confirmation sent',''], failed:['Failed','warn'],
   sent:['Sent · unverified','sent'], pending:['Pending',''], delivered:['Delivered','good'],
   reached:['Owner reached','good'], voicemail:['Left voicemail',''], 'no-answer':['No answer','']
 };
 const byId = id => document.getElementById(id);
+const pilot = new URLSearchParams(location.search).get('phase')==='1';
 const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dateFormat = new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
 const formatDate = date => dateFormat.format(new Date(date+'T00:00:00Z'));
@@ -198,12 +200,13 @@ function confirmation(booking) {
   if (states.includes('sent')) return 'sent';
   if (states.includes('pending')) return 'pending';
   if(states.includes('failed')) return 'action';
-  return booking.sendWindowElapsed ? 'missing' : 'pending';
+  if (booking.sendWindowElapsed) return pilot?'unsent':'missing';
+  return 'pending';
 }
 
 function category(state) {
   if (['action','missing'].includes(state)) return 'action';
-  if (['sent','pending'].includes(state)) return 'monitor';
+  if (['sent','pending','unsent'].includes(state)) return 'monitor';
   return 'resolved';
 }
 
@@ -262,6 +265,7 @@ function guidance(booking,state) {
     return ['Contact the owner', attempted.length===1?attempted[0][0]+' confirmation failed.':'Every recorded confirmation attempt failed.'];
   }
   if (state==='missing') return ['Check contact details','No confirmation attempt is recorded. If the details are correct, call the owner.'];
+  if (state==='unsent') return ['No confirmation sent','Missing expected confirmations enter the queue in Phase 2.'];
   if (state==='sent') return ['Delivery unverified','A channel marked the message Sent. Review the attempts if the owner says they haven’t received it.'];
   if (state==='pending') return ['Awaiting a channel update','Recheck if the status is still pending near the appointment.'];
   if (state==='reached') return ['Owner reached','Reception confirmed the appointment with the owner.'];
@@ -292,9 +296,9 @@ function renderDetail(booking) {
   const details = '<div class="detail-head"><div><h2>'+booking.animal+' · '+booking.visit+'</h2><p class="sub">'+dayTime(booking)+' · '+booking.owner+'</p></div><button type="button" class="close-detail" data-action="close" aria-label="Close booking details">×</button></div>';
   const recommendation = '<div class="recommendation '+tone+'"><strong>'+title+'</strong><p>'+description+'</p>'+(kind==='action'?'<p><b>'+booking.phone+'</b></p>':'')+'</div>';
   const attempts = booking.attempts.length ? booking.attempts.map(attemptRow).reverse().join('') : '<p class="sub">No messages or calls logged.</p>';
-  const canAct = kind!=='resolved';
+  const canAct = pilot?kind==='action':kind!=='resolved';
   const resend = booking.channels.length ? '<button type="button" data-action="resend" class="outline">Review resend</button>' : '<span class="sub">No resend channel available</span>';
-  const buttons = canAct ? '<div class="actions"><button type="button" data-action="call" class="primary">Log call outcome</button>'+resend+'</div>' : '';
+  const buttons = canAct ? '<div class="actions"><button type="button" data-action="call" class="primary">Log call outcome</button>'+(pilot?'':resend)+'</div>' : '';
   byId('detail').innerHTML=details+recommendation+'<h3 class="attempt-title">Attempts and outcomes</h3><div class="attempts">'+attempts+'</div>'+buttons;
 }
 
@@ -488,6 +492,11 @@ byId('form').addEventListener('submit',event=>{
   const next=byId('booking-rows').querySelector('[data-booking="'+selected+'"]');
   (next??byId('views').querySelector('[aria-pressed="true"]'))?.focus();
 });
+if (pilot) {
+  byId('demo-phase').textContent='Phase 1 pilot';
+  byId('demo-phase-link').href='?';
+  byId('demo-phase-link').textContent='View full concept';
+}
 showView('action');
 </script>
 </body>
